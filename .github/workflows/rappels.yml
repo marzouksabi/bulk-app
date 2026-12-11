@@ -1,0 +1,64 @@
+name: Rappels
+
+on:
+  schedule:
+    # Toutes les 10 minutes de 5 h à 22 h 59 UTC (6 h → minuit à Paris en hiver, 7 h → 1 h en été).
+    # Minutes décalées exprès : GitHub prend encore plus de retard sur les heures pile.
+    - cron: '3,13,23,33,43,53 5-22 * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Envoyer tout de suite une notification de test'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # pour noter les rappels déjà envoyés sur la branche « etat »
+
+concurrency:
+  group: rappels
+  cancel-in-progress: false
+
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: scripts/package-lock.json
+
+      - name: Installer web-push
+        working-directory: scripts
+        run: npm ci --no-audit --no-fund
+
+      - name: Récupérer les rappels déjà envoyés aujourd'hui
+        run: |
+          if git fetch --depth=1 origin etat 2>/dev/null; then
+            git show FETCH_HEAD:etat.json > "$RUNNER_TEMP/etat.json"
+          else
+            echo '{}' > "$RUNNER_TEMP/etat.json"
+          fi
+
+      - name: Envoyer les rappels dus
+        id: envoi
+        run: node scripts/send-reminders.mjs
+        env:
+          STATE_FILE: ${{ runner.temp }}/etat.json
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+
+      - name: Sauver l'état
+        if: always() && steps.envoi.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob=$(git hash-object -w "$RUNNER_TEMP/etat.json")
+          tree=$(printf '100644 blob %s\tetat.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "Rappels envoyés")
+          git push --force origin "$commit:refs/heads/etat"

@@ -1,0 +1,8 @@
+{
+  "name": "bulk-rappels",
+  "private": true,
+  "description": "Envoi des rappels push (lancé par .github/workflows/rappels.yml)",
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}

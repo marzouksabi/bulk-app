@@ -1,0 +1,51 @@
+{
+  "_aide": "Horaires des rappels. Jours : 0 = dimanche, 1 = lundi … 6 = samedi. Heures au format HH:MM, heure de Paris.",
+  "timezone": "Europe/Paris",
+  "trainingDays": [1, 3, 5],
+  "workoutTime": "18:00",
+  "weighDay": 0,
+  "weighTime": "09:00",
+  "eveningCheck": "21:30",
+  "meals": [
+    {
+      "id": "petitdej",
+      "emoji": "🥣",
+      "label": "Petit-déj",
+      "time": "08:00",
+      "kcal": 650,
+      "desc": "80 g de flocons d'avoine + 300 ml de lait entier + 1 banane + 1 c. à soupe de beurre de cacahuète"
+    },
+    {
+      "id": "collation",
+      "emoji": "🥜",
+      "label": "Collation",
+      "time": "10:30",
+      "kcal": 350,
+      "desc": "Une poignée d'amandes + 1 yaourt + 1 fruit"
+    },
+    {
+      "id": "dejeuner",
+      "emoji": "🍛",
+      "label": "Déjeuner",
+      "time": "13:00",
+      "kcal": 750,
+      "desc": "125 g de riz ou pâtes (poids cru) + 150 g de poulet, bœuf ou thon + légumes + 1 c. à soupe d'huile d'olive"
+    },
+    {
+      "id": "gainer",
+      "emoji": "🥤",
+      "label": "Gainer",
+      "time": "16:30",
+      "kcal": 500,
+      "desc": "Ton shaker de gainer. 2 minutes, zéro excuse."
+    },
+    {
+      "id": "diner",
+      "emoji": "🍽️",
+      "label": "Dîner",
+      "time": "20:00",
+      "kcal": 550,
+      "desc": "Féculent + protéine (œufs, viande, poisson) + légumes + un filet d'huile"
+    }
+  ]
+}
